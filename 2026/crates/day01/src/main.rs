@@ -1,6 +1,6 @@
 #![feature(test)]
 use std::{
-    cmp::Reverse,
+    collections::HashMap,
     io::{self, Read},
 };
 
@@ -21,50 +21,30 @@ fn parse(input: &str) -> Vec<i64> {
         .collect()
 }
 
-fn part1(input: &[i64]) -> i64 {
-    let mut input = input.to_vec();
-    input.sort();
-    let uniq = {
-        let mut uniq = input.clone();
-        uniq.dedup();
-        uniq
-    };
-    let mut counts = uniq.clone().into_iter().map(|x| 0).collect::<Vec<_>>();
-    for i in 0..uniq.len() {
-        counts[i] = input.iter().filter(|&&x| x == uniq[i]).count();
-    }
-    let mut uniq_counts = uniq
+fn solve(input: &[i64], mut cmp: impl FnMut(i64) -> i64) -> i64 {
+    let mut uniq_counts = input
+        .iter()
+        .fold(HashMap::new(), |mut counts: HashMap<i64, i64>, &x| {
+            *counts.entry(x).or_default() += 1;
+            counts
+        })
+        .into_iter()
+        .collect::<Vec<(i64, i64)>>();
+    uniq_counts.sort_by_key(|&(_, b)| cmp(b));
+    uniq_counts
         .iter()
         .copied()
-        .map(|x| x as i64)
-        .zip(counts.iter().copied().map(|x| x as i64))
-        .collect::<Vec<(i64, i64)>>();
-    uniq_counts.sort_by_key(|&(a, b)| Reverse(b));
-    dbg!(&uniq_counts);
-    uniq_counts[..3].iter().copied().map(|(a, b)| a).product()
+        .take(3)
+        .map(|(a, _)| a)
+        .product()
+}
+
+fn part1(input: &[i64]) -> i64 {
+    solve(input, &mut |x: i64| -x)
 }
 
 fn part2(input: &[i64]) -> i64 {
-    let mut input = input.to_vec();
-    input.sort();
-    let uniq = {
-        let mut uniq = input.clone();
-        uniq.dedup();
-        uniq
-    };
-    let mut counts = uniq.clone().into_iter().map(|x| 0).collect::<Vec<_>>();
-    for i in 0..uniq.len() {
-        counts[i] = input.iter().filter(|&&x| x == uniq[i]).count();
-    }
-    let mut uniq_counts = uniq
-        .iter()
-        .copied()
-        .map(|x| x as i64)
-        .zip(counts.iter().copied().map(|x| x as i64))
-        .collect::<Vec<(i64, i64)>>();
-    uniq_counts.sort_by_key(|&(a, b)| b);
-    dbg!(&uniq_counts);
-    uniq_counts[..3].iter().copied().map(|(a, b)| a).product()
+    solve(input, &mut |x: i64| x)
 }
 
 #[cfg(test)]
