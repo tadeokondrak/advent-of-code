@@ -550,6 +550,10 @@ name = "aoc2026day01"
 version = "0.1.0"
 
 [[package]]
+name = "aoc2026day02"
+version = "0.1.0"
+
+[[package]]
 name = "const_format"
 version = "0.2.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
