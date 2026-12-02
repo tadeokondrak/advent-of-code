@@ -14,57 +14,56 @@ fn parse(input: &str) -> Vec<char> {
     input.trim().chars().collect()
 }
 
-const ALPHABET: &[u8] = b"roygbv";
-
-fn at(n: usize) -> char {
-    return ALPHABET[n % 6] as char;
+fn index_to_color(index: usize) -> char {
+    b"roygbv"[index % 6] as char
 }
 
-fn part1(input: &[char]) -> i64 {
-    let mut pos = 0;
-    let mut dist = 0;
-    for &c in input {
-        if c == at(pos) {
-            pos += 6;
-            dist += 6;
-            continue;
-        }
-        while at(pos) != c {
-            dist += 1;
-            pos += 1;
-        }
+fn color_to_index(color: char) -> usize {
+    b"roygbv"
+        .iter()
+        .copied()
+        .position(|d| color == d as char)
+        .unwrap()
+}
+
+fn advance(position: usize, instruction_color: char) -> usize {
+    (0..6)
+        .cycle()
+        .skip(position)
+        .take(6)
+        .map(index_to_color)
+        .position(|waypoint| waypoint == instruction_color)
+        .map(|count| if count == 0 { 6 } else { count })
+        .unwrap()
+}
+
+fn part1(input: &[char]) -> usize {
+    input.into_iter().fold(0, |position, &instruction| {
+        position + advance(position, instruction)
+    })
+}
+
+fn part2(input: &[char]) -> usize {
+    let mut position = 0;
+    let mut counts = [0usize; 6];
+    for &x in input {
+        counts[color_to_index(x)] += 1;
     }
-    dist
-}
-
-fn part2(input: &[char]) -> i64 {
-    let mut input = input.to_vec();
-    let mut pos = 0;
-    let mut dist = 0;
-    while !input.is_empty() {
-        let mut options = input
+    while counts.iter().any(|&count| count > 0) {
+        let best_color_index;
+        (best_color_index, position) = counts
             .iter()
-            .copied()
-            .map(|c| {
-                if c == at(pos) {
-                    return (c, pos + 6, dist + 6);
-                }
-                let mut _pos = pos;
-                let mut _dist = dist;
-                while at(_pos) != c {
-                    _dist += 1;
-                    _pos += 1;
-                }
-                (c, _pos, _dist)
+            .enumerate()
+            .filter(|&(_, &v)| v > 0)
+            .map(|(color_index, _)| {
+                let new_position = position + advance(position, index_to_color(color_index));
+                (color_index, new_position)
             })
-            .collect::<Vec<_>>();
-        options.sort_by_key(|(_, _, dist)| -dist);
-        let (best_option, new_pos, new_dist) = options[0];
-        input.swap_remove(input.iter().position(|&c| c == best_option).unwrap());
-        pos = new_pos;
-        dist = new_dist;
+            .max_by_key(|&(_, position)| position)
+            .unwrap();
+        counts[best_color_index] -= 1;
     }
-    dist
+    position
 }
 
 #[cfg(test)]
