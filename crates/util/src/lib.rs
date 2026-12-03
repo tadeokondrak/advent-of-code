@@ -187,7 +187,7 @@ impl From<Offset> for [i32; 2] {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq, Hash)]
 pub struct Grid<T> {
     pub data: Vec<T>,
     pub width: usize,
